@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>YONO - Mini Statement</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; margin: 0; }
+        .nav { background: #6c2d82; color: white; padding: 15px; text-align: center; font-size: 20px; font-weight: bold; }
+        .container { padding: 20px; max-width: 1000px; margin: auto; }
+        
+        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        th, td { padding: 15px; border-bottom: 1px solid #eee; text-align: left; font-size: 14px; }
+        th { background: #6c2d82; color: white; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .debit { color: #d32f2f; font-weight: bold; }
+        .credit { color: #388e3c; font-weight: bold; }
+        
+        .btn { padding: 8px 15px; border-radius: 5px; text-decoration: none; font-weight: bold; cursor: pointer; border: none; font-size: 13px; transition: 0.3s; }
+        .back-btn { background: #ffcc00; color: black; }
+        .pdf-btn { background: #6c2d82; color: white; }
+        .pdf-btn:hover { background: #511e61; }
+        .row-pdf { background: #e8eaf6; color: #3f51b5; padding: 5px 10px; }
+    </style>
+</head>
+<body>
+    <div class="nav">Account Statement</div>
+    
+    <div class="container">
+        <div class="header-actions">
+            <a th:href="@{/main_dashboard}" class="btn back-btn">← Back to Home</a>
+            <button class="btn pdf-btn" onclick="downloadFullStatement()">📥 Download Full Statement</button>
+        </div>
+
+        <table id="txnTable">
+            <thead>
+                <tr>
+                    <th>Txn ID</th> 
+                    <th>Type</th>
+                    <th>Account</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="tx : ${transactions}">
+                    <td th:text="${tx.id}"></td> 
+                    <td th:text="${tx.senderAcc == currentAcc ? 'DEBIT' : 'CREDIT'}" 
+                        th:class="${tx.senderAcc == currentAcc ? 'debit' : 'credit'}"></td>
+                    <td th:text="${tx.senderAcc == currentAcc ? tx.receiverAcc : tx.senderAcc}"></td>
+                    <td th:text="'₹ ' + ${tx.amount}"></td>
+                    <td th:text="${#temporals.format(tx.timestamp, 'dd-MM-yyyy HH:mm')}"></td>
+                    <td>
+                        <button class="btn row-pdf" 
+                                th:onclick="generateReceipt([[${tx.id}]], [[${tx.senderAcc == currentAcc ? 'DEBIT' : 'CREDIT'}]], [[${tx.senderAcc == currentAcc ? tx.receiverAcc : tx.senderAcc}]], [[${tx.amount}]], [[${#temporals.format(tx.timestamp, 'dd-MM-yyyy HH:mm')}]])">
+                            PDF
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // 1. Single Transaction Receipt Function
+        function generateReceipt(id, type, acc, amt, date) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Header color (Purple)
+            doc.setFillColor(108, 45, 130);
+            doc.rect(0, 0, 210, 40, 'F');
+            
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(22);
+            doc.text("YONO SBI - Payment Receipt", 105, 25, null, null, 'center');
+
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(14);
+            doc.text("Transaction Details", 20, 60);
+            doc.line(20, 65, 190, 65);
+
+            doc.setFontSize(12);
+            doc.text(`Transaction ID: ${id}`, 20, 80);
+            doc.text(`Type: ${type}`, 20, 95);
+            doc.text(`Party Account: ${acc}`, 20, 110);
+            doc.text(`Amount Paid: Rs. ${amt}`, 20, 125);
+            doc.text(`Date & Time: ${date}`, 20, 140);
+            doc.text(`Status: SUCCESS ✅`, 20, 155);
+
+            doc.setFontSize(10);
+            doc.setTextColor(150);
+            doc.text("This is a computer generated receipt.", 105, 280, null, null, 'center');
+
+            doc.save(`Receipt_${id}.pdf`);
+        }
+
+        // 2. Full Statement Download Function
+        function downloadFullStatement() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(18);
+            doc.text("Bank Statement - YONO SBI", 14, 20);
+            
+            // AutoTable Plugin usage
+            doc.autoTable({ 
+                html: '#txnTable', 
+                startY: 30,
+                theme: 'striped',
+                headStyles: { fillColor: [108, 45, 130] }
+            });
+            
+            doc.save('Full_Statement.pdf');
+        }
+    </script>
+</body>
+</html>

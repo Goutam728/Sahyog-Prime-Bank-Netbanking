@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Services | Gk Prime Bank</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #1a2a6c;
+            --secondary-blue: #2a5298;
+            --accent-gold: #fbc02d;
+            --bg-light: #f8f9fa;
+        }
+
+        body { 
+            background-color: var(--bg-light); 
+            font-family: 'Inter', 'Segoe UI', sans-serif; 
+            color: #333;
+        }
+
+        /* Hero Header */
+        .loan-header { 
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%); 
+            color: white; 
+            padding: 60px 0; 
+            border-radius: 0 0 40px 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        /* Product Cards */
+        .loan-card { 
+            background: #fff; 
+            border-radius: 20px; 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            cursor: pointer; 
+            border: 1px solid #e0e0e0;
+            padding: 30px;
+            height: 100%;
+        }
+
+        .loan-card:hover { 
+            transform: translateY(-12px); 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border-color: var(--secondary-blue); 
+        }
+
+        .loan-card.selected { 
+            border: 2px solid var(--secondary-blue); 
+            background-color: #f0f4ff; 
+            box-shadow: 0 10px 25px rgba(42, 82, 152, 0.15);
+        }
+
+        .icon-box {
+            width: 70px;
+            height: 70px;
+            background: #f0f4ff;
+            color: var(--secondary-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            margin: 0 auto 20px;
+            font-size: 30px;
+        }
+
+        /* Document Instruction Section */
+        .doc-section { 
+            background: #fff9e6; 
+            border-left: 6px solid var(--accent-gold); 
+            padding: 20px; 
+            border-radius: 12px; 
+            margin-bottom: 30px; 
+        }
+
+        /* Application Form */
+        .form-card {
+            border-radius: 25px;
+            border: none;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 0.25rem rgba(42, 82, 152, 0.1);
+            border-color: var(--secondary-blue);
+        }
+
+        /* EMI Summary Box */
+        .emi-summary {
+            background: #eef2f7;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px dashed #abc;
+        }
+
+        .btn-apply {
+            background: var(--primary-blue);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            transition: 0.3s;
+        }
+
+        .btn-apply:hover {
+            background: var(--secondary-blue);
+            transform: scale(1.01);
+            color: #fff;
+        }
+
+        .interest-badge {
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="loan-header text-center">
+        <div class="container">
+            <h1 class="display-5 fw-bold">Flexible Financing Solutions</h1>
+            <p class="lead opacity-75">Empowering your dreams with Gk Prime Bank's tailor-made loan products.</p>
+        </div>
+    </div>
+
+    <div class="container my-5">
+        <h3 class="mb-4 fw-bold">1. Select Your Loan Type</h3>
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card loan-card text-center" id="card-HOME" onclick="selectLoan('HOME', 8.5)">
+                    <div class="icon-box"><i class="fas fa-home"></i></div>
+                    <h5 class="fw-bold">Home Loan</h5>
+                    <p class="text-muted small">Realize your dream home with easy installments.</p>
+                    <span class="interest-badge">From 8.5% p.a.</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card loan-card text-center" id="card-GOLD" onclick="selectLoan('GOLD', 10.0)">
+                    <div class="icon-box"><i class="fas fa-coins"></i></div>
+                    <h5 class="fw-bold">Gold Loan</h5>
+                    <p class="text-muted small">Instant liquidity against your gold ornaments.</p>
+                    <span class="interest-badge">From 10.0% p.a.</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card loan-card text-center" id="card-EDUCATION" onclick="selectLoan('EDUCATION', 7.0)">
+                    <div class="icon-box"><i class="fas fa-graduation-cap"></i></div>
+                    <h5 class="fw-bold">Education Loan</h5>
+                    <p class="text-muted small">Investing in the future of bright students.</p>
+                    <span class="interest-badge">From 7.0% p.a.</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="loanFormSection" class="card form-card shadow-lg p-0" style="display:none;">
+            <div class="p-4 bg-light border-bottom">
+                <h4 id="selectedLoanTitle" class="mb-0 fw-bold text-primary">Loan Application</h4>
+            </div>
+            
+            <div class="card-body p-4 p-md-5">
+                <div class="doc-section">
+                    <h6 class="fw-bold"><i class="fas fa-info-circle me-2"></i>Submission Requirements:</h6>
+                    <ul id="docList" class="small mb-0"></ul>
+                </div>
+
+                <form action="/book_loan" method="post" onsubmit="return confirmLoan()">
+                    <input type="hidden" name="accNo" th:value="${user.accountNumber}">
+                    <input type="hidden" name="type" id="hiddenType">
+                    
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Requested Principal Amount (₹)</label>
+                            <input type="number" name="amount" id="amount" class="form-control" placeholder="e.g. 500000" oninput="calculateEMI()" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Repayment Tenure (Years)</label>
+                            <input type="number" name="years" id="years" class="form-control" placeholder="e.g. 15" oninput="calculateEMI()" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Identity Proof (PAN Number)</label>
+                            <input type="text" name="idProof" class="form-control" maxlength="10" placeholder="Permanent Account Number" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Address Proof (UIDAI Number)</label>
+                            <input type="text" name="addProof" class="form-control" placeholder="12-digit Number" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Income Documentation Ref</label>
+                            <input type="text" name="incProof" class="form-control" placeholder="Salary Slip/ITR Ref" required>
+                        </div>
+
+                        <div id="extraField" class="col-md-12" style="display:none;">
+                            <label id="extraLabel" class="form-label"></label>
+                            <input type="text" name="extraDetails" class="form-control" placeholder="Provide additional details">
+                        </div>
+                    </div>
+
+                    <div class="emi-summary mt-5">
+                        <span class="text-muted d-block small">Estimated Monthly Installment (EMI)</span>
+                        <h2 class="fw-bold text-dark mb-0">₹<span id="emiDisp">0.00</span></h2>
+                    </div>
+                    
+                    <div class="text-center mt-5">
+                        <button type="submit" class="btn btn-apply w-100 shadow-sm">
+                            Submit Formal Application <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                        <p class="text-muted small mt-3">*Approval is subject to document verification and credit score analysis.</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    let currentRate = 0;
+
+    function selectLoan(type, rate) {
+        document.getElementById('loanFormSection').style.display = 'block';
+        document.getElementById('selectedLoanTitle').innerHTML = '<i class="fas fa-file-signature me-2"></i>' + type + ' Loan Application';
+        document.getElementById('hiddenType').value = type;
+        currentRate = rate;
+
+        const docList = document.getElementById('docList');
+        const extraField = document.getElementById('extraField');
+        const extraLabel = document.getElementById('extraLabel');
+        
+        extraField.style.display = 'none';
+
+        if(type === 'HOME') {
+            docList.innerHTML = '<li>Certified Property Registry/Title Deeds</li><li>Income Tax Returns (Last 3 years)</li><li>Bank Statement (Last 6 months)</li>';
+            extraField.style.display = 'block';
+            extraLabel.innerText = "Full Property Address";
+        } else if(type === 'GOLD') {
+            docList.innerHTML = '<li>Original Gold Purchase Invoices</li><li>Valuation Report (Bank Authorized)</li>';
+            extraField.style.display = 'block';
+            extraLabel.innerText = "Gold Purity & Net Weight (Grams)";
+        } else if(type === 'EDUCATION') {
+            docList.innerHTML = '<li>Official Admission Offer Letter</li><li>Fee Structure on Institution Letterhead</li><li>Previous Academic Transcripts</li>';
+            extraField.style.display = 'block';
+            extraLabel.innerText = "University & Course Name";
+        }
+
+        document.querySelectorAll('.loan-card').forEach(c => c.classList.remove('selected'));
+        document.getElementById('card-'+type).classList.add('selected');
+        
+        document.getElementById('loanFormSection').scrollIntoView({ behavior: 'smooth' });
+        calculateEMI();
+    }
+
+    function calculateEMI() {
+        let p = parseFloat(document.getElementById('amount').value);
+        let y = parseInt(document.getElementById('years').value);
+        if(p > 0 && y > 0 && currentRate > 0) {
+            let r = currentRate / (12 * 100);
+            let n = y * 12;
+            let emi = (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+            document.getElementById('emiDisp').innerText = emi.toLocaleString('en-IN', {minimumFractionDigits: 2});
+        } else {
+            document.getElementById('emiDisp').innerText = "0.00";
+        }
+    }
+
+    function confirmLoan() {
+        return confirm("Proceeding with the loan application. Do you certify that all information provided is accurate and all documents are in your possession?");
+    }
+    </script>
+</body>
+</html>

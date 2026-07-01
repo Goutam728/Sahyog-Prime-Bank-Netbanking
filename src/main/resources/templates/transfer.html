@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>YONO - Fund Transfer</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; margin: 0; }
+        .container { max-width: 400px; margin: 50px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 14px; background: #6c2d82; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .error { color: red; text-align: center; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: #6c2d82; text-align: center;">💸 Fund Transfer</h2>
+        
+        <p th:if="${error}" class="error" th:text="${error}"></p>
+
+        <form action="/perform_transfer" method="post" onsubmit="return confirmTransfer()">
+            
+            <input type="hidden" name="senderAcc" th:value="${senderAcc}">
+            
+            <label>Receiver Account Number:</label>
+            <input type="text" name="receiverAcc" id="receiverAcc" placeholder="Enter Account Number" required>
+            
+            <label>Amount (₹):</label>
+            <input type="number" name="amount" id="amount" placeholder="Enter Amount" min="1" required>
+            
+            <button type="submit">SEND MONEY</button>
+        </form>
+        
+        <a th:href="@{/dashboard_back(accNo=${senderAcc})}" style="display: block; text-align: center; margin-top: 15px; color: #6c2d82; text-decoration: none;">Cancel</a>
+    </div>
+
+    <script>
+    function confirmTransfer() {
+        // ID se value uthana zyada safe hai
+        var amt = document.getElementById("amount").value;
+        var recv = document.getElementById("receiverAcc").value;
+        
+        // Browser pe Confirmation Pop-up aayega
+        return confirm("Confirm Transfer?\n\nAmount: ₹" + amt + "\nTo Account: " + recv);
+    }
+    </script>
+</body>
+</html>

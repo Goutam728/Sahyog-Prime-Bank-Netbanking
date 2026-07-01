@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Deposits | Gk Prime Bank</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #1e3c72;
+            --secondary-blue: #2a5298;
+            --accent-gold: #ffc107;
+            --light-gray: #f8f9fa;
+            --success-green: #28a745;
+            --danger-red: #dc3545;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            color: #333;
+        }
+
+        /* Hero Header */
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            color: white;
+            padding: 50px 0 80px 0;
+            border-radius: 0 0 40px 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Main Container Adjustment */
+        .main-content {
+            margin-top: -50px;
+        }
+
+        /* FD Card Design */
+        .fd-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .fd-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .card-accent {
+            width: 8px;
+            background: var(--primary-blue);
+        }
+
+        .fd-icon-wrapper {
+            width: 50px;
+            height: 50px;
+            background: rgba(30, 60, 114, 0.1);
+            color: var(--primary-blue);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge-active { background: #e8f5e9; color: var(--success-green); }
+        .badge-closed { background: #ffebee; color: var(--danger-red); }
+
+        /* Typography & Labels */
+        .label-muted {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #888;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .amount-text {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary-blue);
+        }
+
+        /* Buttons */
+        .btn-withdraw {
+            background-color: var(--danger-red);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-withdraw:hover {
+            background-color: #b02a37;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-back {
+            color: var(--primary-blue);
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 60px;
+            border-radius: 25px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-header text-center">
+        <div class="container">
+            <h1 class="fw-bold mb-2">My Fixed Deposits</h1>
+            <p class="opacity-75">Secure investments with Gk Prime Bank</p>
+        </div>
+    </div>
+
+    <div class="container main-content pb-5">
+        
+        <div th:if="${msg}" class="alert alert-success border-0 shadow-sm rounded-4 text-center mb-4 p-3" th:text="${msg}"></div>
+        <div th:if="${error}" class="alert alert-danger border-0 shadow-sm rounded-4 text-center mb-4 p-3" th:text="${error}"></div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                
+                <div class="mb-4">
+                    <a href="/main_dashboard" class="btn-back">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+
+                <div th:if="${fds.empty}" class="empty-state shadow-sm">
+                    <div class="mb-4">
+                        <img src="https://cdn-icons-png.flaticon.com/512/4076/4076549.png" alt="No Data" width="120">
+                    </div>
+                    <h3 class="fw-bold">No Deposits Found</h3>
+                    <p class="text-muted">You haven't opened any fixed deposits yet. Start growing your savings today!</p>
+                    <a th:href="@{/fd_calculator(accNo=${user.accountNumber})}" class="btn btn-primary btn-lg rounded-pill px-5 mt-3 shadow">
+                        Open New FD
+                    </a>
+                </div>
+
+                <div th:each="fd : ${fds}" class="fd-card d-flex shadow-sm">
+                    <div class="card-accent"></div>
+                    <div class="p-4 w-100">
+                        <div class="row align-items-center">
+                            
+                            <div class="col-md-3 mb-3 mb-md-0 border-end">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="fd-icon-wrapper">
+                                        <i class="fas fa-vault"></i>
+                                    </div>
+                                    <div>
+                                        <p class="label-muted mb-0">Deposit ID</p>
+                                        <h6 class="fw-bold mb-0">#<span th:text="${fd.id}">101</span></h6>
+                                        <small class="text-muted" th:text="${fd.bookingDate}">2026-04-11</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 mb-3 mb-md-0 border-end text-center">
+                                <p class="label-muted mb-1">Principal Amount</p>
+                                <div class="amount-text">₹<span th:text="${fd.depositAmount}">5,000</span></div>
+                                <span class="badge bg-light text-dark border mt-1">@<span th:text="${fd.interestRate}">7.5</span>% p.a.</span>
+                            </div>
+
+                            <div class="col-md-3 mb-3 mb-md-0 text-center">
+                                <p class="label-muted mb-1">Maturity Value</p>
+                                <h4 class="fw-bold text-success mb-0">₹<span th:text="${#numbers.formatDecimal(fd.maturityAmount, 1, 2)}">5,850.50</span></h4>
+                                <small class="text-muted">Tenure: <span th:text="${fd.durationYears}">1</span> Year(s)</small>
+                            </div>
+
+                            <div class="col-md-3 text-center text-md-end">
+                                <div class="mb-3">
+                                    <span th:class="${fd.status == 'ACTIVE' ? 'status-badge badge-active' : 'status-badge badge-closed'}" 
+                                          th:text="${fd.status}">ACTIVE</span>
+                                </div>
+                                
+                                <form th:if="${fd.status == 'ACTIVE'}" action="/break_fd" method="post">
+                                    <input type="hidden" name="fdId" th:value="${fd.id}">
+                                    <button type="submit" class="btn-withdraw shadow-sm" 
+                                            onclick="return confirm('Premature withdrawal may attract a penalty. Are you sure you want to proceed?')">
+                                        <i class="fas fa-hammer me-2"></i> Withdraw
+                                    </button>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </div> </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>S

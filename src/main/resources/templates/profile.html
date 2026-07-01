@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Sahyog Prime Bank</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #1a2a6c;
+            --secondary-blue: #2a5298;
+            --accent-gold: #fbc02d;
+            --bg-light: #f0f2f5;
+        }
+
+        body { 
+            background-color: var(--bg-light); 
+            font-family: 'Segoe UI', sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+        }
+
+        .profile-card { 
+            background: white; 
+            max-width: 550px; 
+            margin: 40px auto; 
+            border-radius: 24px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08); 
+            overflow: hidden; 
+            border: 1px solid #e1e8ed;
+        }
+
+        .profile-header { 
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%); 
+            color: white; 
+            padding: 40px 20px 60px; 
+            text-align: center; 
+        }
+
+        .profile-header h3 { 
+            margin: 0; 
+            font-weight: 700; 
+            letter-spacing: 0.5px; 
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            margin-top: -50px;
+            text-align: center;
+        }
+
+        .avatar-circle { 
+            width: 100px; 
+            height: 100px; 
+            background: var(--accent-gold); 
+            color: var(--primary-blue); 
+            border-radius: 50%; 
+            display: inline-flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 36px; 
+            font-weight: 800; 
+            border: 6px solid white; 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1); 
+        }
+        
+        .info-section { padding: 30px; }
+        
+        .info-group { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            border-bottom: 1px solid #f1f4f8; 
+            padding: 15px 0; 
+        }
+
+        .info-group:last-child { border-bottom: none; }
+
+        .label { 
+            font-weight: 700; 
+            color: var(--primary-blue); 
+            font-size: 0.85rem; 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .value { 
+            color: #444; 
+            font-weight: 600; 
+            font-size: 1rem;
+        }
+        
+        .btn-return { 
+            display: block; 
+            text-align: center; 
+            margin-top: 30px; 
+            padding: 14px; 
+            background: var(--primary-blue); 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 12px; 
+            font-weight: 700; 
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(26, 42, 108, 0.2);
+        }
+
+        .btn-return:hover { 
+            background: #142152; 
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .status-badge {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="profile-card">
+        <div class="profile-header">
+            <h3>Account Profile</h3>
+            <p class="small opacity-75 mb-0">Sahyog Prime Digital Banking</p>
+        </div>
+        
+        <div class="avatar-wrapper">
+            <div class="avatar-circle" th:text="${user.firstName[0] + user.lastName[0]}">GK</div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-group">
+                <span class="label">Legal Name</span>
+                <span class="value" th:text="${user.firstName + ' ' + user.lastName}">Goutam Kushwah</span>
+            </div>
+            <div class="info-group">
+                <span class="label">Account Number</span>
+                <span class="value text-primary" th:text="${user.accountNumber}">98765</span>
+            </div>
+            <div class="info-group">
+                <span class="label">KYC Status</span>
+                <span class="status-badge"><i class="fas fa-check-circle me-1"></i> VERIFIED</span>
+            </div>
+            <div class="info-group">
+                <span class="label">Mobile</span>
+                <span class="value" th:text="${user.mobile}">+91 0000000000</span>
+            </div>
+            <div class="info-group">
+                <span class="label">Email ID</span>
+                <span class="value" th:text="${user.email}">user@sahyogprime.com</span>
+            </div>
+            <div class="info-group">
+                <span class="label">PAN Details</span>
+                <span class="value" style="text-transform: uppercase; letter-spacing: 1px;" th:text="${user.pan}">ABCDE1234F</span>
+            </div>
+            <div class="info-group">
+                <span class="label">Aadhar Number</span>
+                <span class="value" th:text="${user.aadhar}">XXXX-XXXX-XXXX</span>
+            </div>
+            <div class="info-group">
+                <span class="label">Postal Code</span>
+                <span class="value" th:text="${user.pincode}">462001</span>
+            </div>
+            <div class="info-group">
+                <span class="label">Registered Address</span>
+                <span class="value text-end" th:text="${user.address}" style="max-width: 220px; line-height: 1.4;">Bhopal, MP</span>
+            </div>
+
+            <a th:href="@{/main_dashboard}" class="btn-return shadow-sm">
+                <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

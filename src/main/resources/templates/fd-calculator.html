@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Fixed Deposit Calculator | Gk Prime Bank</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', sans-serif; }
+        .calc-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white; padding: 40px 0; border-radius: 0 0 25px 25px;
+        }
+        .calculator-card {
+            background: white; border-radius: 20px; padding: 30px;
+            margin-top: -50px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .result-box {
+            background: #e8f5e9; border-radius: 15px; padding: 20px;
+            text-align: center; border: 1px dashed #2e7d32;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calc-header text-center">
+        <div class="container">
+            <h2><i class="fas fa-calculator me-2"></i>FD Interest Calculator</h2>
+            <p class="opacity-75">Invest today for a secure tomorrow</p>
+        </div>
+    </div>
+
+    <div class="container mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert" style="border-radius: 12px;">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong th:text="${error}">Error Message Here</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div class="calculator-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Investment Details</h5>
+                        <span class="badge bg-primary px-3 py-2 rounded-pill">
+                            <i class="fas fa-wallet me-1"></i> Balance: ₹<span th:text="${user.balance}">0.00</span>
+                        </span>
+                    </div>
+
+                    <form action="/book_fd" method="post">
+                        <input type="hidden" name="accNo" th:value="${user.accountNumber}">
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Deposit Amount (₹)</label>
+                            <input type="number" name="fdAmount" id="fdAmount" class="form-control form-control-lg" placeholder="Enter amount" oninput="calculateFD()" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tenure (Years)</label>
+                            <input type="number" name="fdYears" id="fdYears" class="form-control form-control-lg" placeholder="e.g. 5" oninput="calculateFD()" required>
+                        </div>
+
+                        <div class="result-box mb-4">
+                            <p class="text-muted mb-1 small">Maturity Amount (@7.5% Interest)</p>
+                            <h3 class="text-success fw-bold mb-0">₹<span id="maturityDisp">0.00</span></h3>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow">
+                                Confirm & Book Fixed Deposit
+                            </button>
+                            <a href="/main_dashboard" class="btn btn-link text-decoration-none text-muted">Cancel & Go Back</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateFD() {
+            let amount = document.getElementById('fdAmount').value;
+            let years = document.getElementById('fdYears').value;
+            let rate = 7.5; // Fixed Rate for project
+
+            if (amount > 0 && years > 0) {
+                // Compound Interest Formula: A = P(1 + r/100)^t
+                let maturity = amount * Math.pow((1 + rate/100), years);
+                document.getElementById('maturityDisp').innerText = maturity.toFixed(2);
+            } else {
+                document.getElementById('maturityDisp').innerText = "0.00";
+            }
+        }
+    </script>
+</body>
+</html>
